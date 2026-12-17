@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Do’kon">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#16171a">
+<meta name="theme-color" content="#0b1630">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
@@ -58,6 +58,28 @@ nav button{display:flex;flex-direction:column;align-items:center;justify-content
 input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;min-height:46px;text-align:left}
 .xi{width:45%;text-align:right}
 textarea{width:100%;min-height:70px;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:16px}
+</style>
+<style id="ny">
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--bg:#0b1630;--card:#14234a;--tx:#f4f7ff;--mut:#a9b8dc;--ac:#d62f45;--acx:#fff;--bd:#2c4277;--bad:#ff9a8f}
+html{color-scheme:dark;background:#0b1630}
+body{background:linear-gradient(180deg,#0b1630,#132a57 55%,#0b1630) fixed;min-height:100vh}
+header{margin:8px 12px 0;padding:22px 14px 14px;border-radius:16px;background:linear-gradient(120deg,#a81d32,#d62f45 55%,#8e1530);border:1px solid #f4c95d;position:relative;overflow:hidden}
+header h1{font-size:20px;color:#fff;text-shadow:0 2px 6px #0006}
+header::after{content:"🎄🎁";margin-left:auto;font-size:28px}
+#lights{position:absolute;top:3px;left:6px;right:6px;display:flex;justify-content:space-between}
+#lights i{width:8px;height:11px;border-radius:50%;background:currentColor;box-shadow:0 0 9px 2px currentColor;animation:tw 1.6s infinite alternate}
+@keyframes tw{to{opacity:.25}}
+.ny{text-align:center;color:#ffd978;font-weight:700;margin:10px 16px 0}
+.card{border-color:#33508f;border-top:3px solid #f4c95d;box-shadow:0 6px 18px #0005}
+h2,.tot{color:#ffd978}
+.btn{background:linear-gradient(135deg,#e2384f,#a81d32);box-shadow:0 3px 10px #0004}
+.btn.ghost{background:transparent;box-shadow:none}
+.chip.on,nav button.on{background:linear-gradient(135deg,#1f9d63,#0f6b41);border-color:#f4c95d;color:#fff}
+nav{background:#0b1630;border-top:2px solid #f4c95d}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+#snow b{position:absolute;top:-20px;color:#fff;font-weight:400;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#snow{display:none}#lights i{animation:none}}
 </style>
 </head>
 <body>
@@ -408,7 +430,17 @@ function bRow(c,ci,s){
   var p=S.products.filter(function(x){return x.cat===c&&x.slot===s})[0]||{};
   function v(x){return x===undefined?"":esc(x)}
   function f(lbl,k){return '<div><label style="margin:4px 0 2px">'+lbl+'</label><input type="number" min="0" inputmode="numeric" value="'+v(p[k])+'" onchange="ed('+ci+','+s+',\''+k+'\',this)"></div>'}
-  return '<div style="padding:10px 0;border-top:1px solid var(--bd)"><div class="mut">'+(s+1)+'-qator</div><input placeholder="Tovar nomi" value="'+v(p.name)+'" onchange="ed('+ci+','+s+',\'name\',this)"><div class="grid" style="margin-top:4px">'+f("Tan narx","cost")+f("Soni","qty")+f("Naqd narx","price")+f("Karta narx","priceK")+'</div><button class="btn sm ghost" style="margin-top:8px" onclick="clr('+ci+','+s+',this)">Qatorni tozalash</button></div>';
+  return '<div style="padding:10px 0;border-top:1px solid var(--bd)"><div class="mut">'+(s+1)+'-qator</div><div style="display:flex;gap:8px;align-items:center"><input style="flex:1;min-width:0" placeholder="Tovar nomi" value="'+v(p.name)+'" onchange="ed('+ci+','+s+',\'name\',this)"><button aria-label="Sotildi" style="flex:none;width:48px;height:46px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);font-size:24px;padding:0" onclick="sellB('+ci+','+s+')">🟢</button></div><div class="grid" style="margin-top:4px">'+f("Tan narx","cost")+f("Soni","qty")+f("Naqd narx","price")+f("Karta narx","priceK")+'</div><button class="btn sm ghost" style="margin-top:8px" onclick="clr('+ci+','+s+',this)">Qatorni tozalash</button></div>';
+}
+function sellB(ci,s){
+  var c=allCats()[ci];
+  var p=S.products.filter(function(x){return x.cat===c&&x.slot===s})[0];
+  if(!p||!p.name){toast("Avval tovar nomini yozing");return}
+  if(!(p.price>0||p.priceK>0)){toast("Avval sotuv narxini yozing");return}
+  if(!(p.qty>=1)){toast(p.name+": omborda qolmagan");return}
+  var t=record([{pid:p.id,q:1}],"naqd");
+  render();
+  toast("✅ "+p.name+" sotildi: "+fmt(t)+" · Qoldi: "+p.qty+" ta");
 }
 function vSotuv(){
   var av=S.products.filter(function(p){return p.qty>0&&p.name&&pr(p)>0}).sort(function(a,b){return ord(a)-ord(b)});
@@ -521,6 +553,16 @@ if(typeof navigator!=="undefined"){
   if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(function(){});
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
 }
+</script>
+<script>
+(function(){
+  var h=document.querySelector("header"),l=document.createElement("div"),c=["#ffd54a","#5be38a","#5cc8ff","#ff7ad9","#fff"],x="",i;
+  l.id="lights";for(i=0;i<18;i++)x+='<i style="color:'+c[i%5]+';animation-delay:'+(i%4*0.4)+'s"></i>';l.innerHTML=x;h.appendChild(l);
+  var g=document.createElement("div");g.className="ny";g.textContent="✨ Yangi yilingiz muborak! ✨";h.insertAdjacentElement("afterend",g);
+  var w=document.createElement("div");w.id="snow";x="";
+  for(i=0;i<28;i++)x+='<b style="left:'+Math.random()*100+'%;font-size:'+(8+Math.random()*10)+'px;opacity:'+(0.3+Math.random()*0.5)+';animation-duration:'+(8+Math.random()*10)+'s;animation-delay:-'+Math.random()*18+'s">❄</b>';
+  w.innerHTML=x;document.body.appendChild(w);
+})();
 </script>
 </body>
 </html>
